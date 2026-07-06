@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>服务器报价单 - 浪潮NF5280A7</title>
+<style>
+  :root {
+    --bg: #f2f4f7;
+    --panel: #ffffff;
+    --panel-2: #f7f9fc;
+    --border: #d8dde6;
+    --accent: #0076ce;
+    --accent-2: #0067b9;
+    --text: #1a1a2e;
+    --text-dim: #5b6775;
+    --green: #2e9e4a;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Segoe UI", -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 24px;
+    line-height: 1.5;
+  }
+  .container { max-width: 880px; margin: 0 auto; }
+  header { text-align: left; margin-bottom: 24px; padding-bottom: 16px; border-bottom: 3px solid var(--accent); }
+  header h1 { font-size: 26px; font-weight: 600; margin-bottom: 4px; color: var(--accent-2); }
+  header p { color: var(--text-dim); font-size: 13px; }
+
+  .pytorch-style {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 24px;
+    margin-bottom: 24px;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+  .option-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .option-label {
+    width: 88px;
+    flex-shrink: 0;
+    font-size: 13px;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    padding-top: 8px;
+  }
+  .options { display: flex; flex-wrap: wrap; gap: 8px; flex: 1; }
+  .opt {
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 7px 14px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 14px;
+    transition: all 0.15s ease;
+    white-space: nowrap;
+  }
+  .opt:hover { border-color: var(--accent); background: #eaf3fb; }
+  .opt.selected {
+    background: var(--accent);
+    border-color: var(--accent-2);
+    color: #fff;
+  }
+  .opt:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  .summary {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 24px;
+  }
+  .summary h2 { font-size: 18px; margin-bottom: 16px; font-weight: 600; }
+  .summary-table { width: 100%; border-collapse: collapse; margin-bottom: 16px; }
+  .summary-table th, .summary-table td {
+    text-align: left;
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border);
+    font-size: 14px;
+  }
+  .summary-table th { color: var(--text-dim); font-weight: 400; width: 35%; }
+  .summary-table td.price { text-align: right; font-family: "SF Mono", Consolas, monospace; }
+  .total-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding-top: 16px;
+    border-top: 2px solid var(--accent);
+    margin-top: 8px;
+  }
+  .total-row .label { font-size: 16px; font-weight: 600; color: var(--text); }
+  .total-row .amount {
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--accent-2);
+    font-family: "Segoe UI", sans-serif;
+  }
+  .note {
+    margin-top: 16px;
+    font-size: 12px;
+    color: var(--text-dim);
+    text-align: center;
+  }
+  .price-input {
+    width: 90px;
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 3px 6px;
+    border-radius: 4px;
+    font-size: 13px;
+    font-family: "SF Mono", Consolas, monospace;
+  }
+  .admin-toggle {
+    position: fixed;
+    top: 16px;
+    right: 16px;
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    color: var(--text-dim);
+    padding: 6px 12px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 12px;
+  }
+  .admin-toggle.on { color: var(--accent); border-color: var(--accent); }
+  .admin-panel {
+    display: none;
+    background: var(--panel-2);
+    border: 1px dashed var(--border);
+    border-radius: 6px;
+    padding: 16px;
+    margin-bottom: 24px;
+  }
+  .admin-panel.show { display: block; }
+  .admin-panel h3 { font-size: 14px; margin-bottom: 12px; color: var(--accent); }
+  .admin-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px 16px; }
+  .admin-item { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+  .admin-item label { color: var(--text-dim); min-width: 140px; }
+  .quote-doc {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 0;
+    padding: 18mm 16mm;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    width: 210mm;
+    min-height: 297mm;
+    margin: 24px auto 0;
+    box-sizing: border-box;
+  }
+  .quote-doc .doc-head {
+    display: flex; justify-content: space-between; align-items: flex-start;
+    border-bottom: 2px solid var(--accent); padding-bottom: 12px; margin-bottom: 16px;
+  }
+  .quote-doc .doc-head h2 { font-size: 18px; color: var(--accent-2); font-weight: 600; }
+  .quote-doc .doc-head .meta { text-align: right; font-size: 12px; color: var(--text-dim); }
+  .quote-doc .validity {
+    font-size: 12px; color: #b54000; background: #fff6e6;
+    border: 1px solid #f5d08a; padding: 6px 10px; border-radius: 4px; margin-bottom: 14px;
+  }
+  .quote-table { width: 100%; border-collapse: collapse; margin-bottom: 16px; }
+  .quote-table th {
+    background: var(--accent-2); color: #fff; font-weight: 600;
+    font-size: 13px; padding: 8px 10px; text-align: left; border: 1px solid var(--accent-2);
+  }
+  .quote-table td {
+    padding: 8px 10px; border: 1px solid var(--border); font-size: 13px; vertical-align: top;
+  }
+  .quote-table td.num { text-align: center; width: 60px; }
+  .quote-table td.price { text-align: right; width: 130px; font-family: "SF Mono", Consolas, monospace; }
+  .quote-table .sub { color: var(--text-dim); font-size: 12px; display: block; margin-top: 2px; }
+  .quote-table tr.total td {
+    background: #eef4fb; font-weight: 700; font-size: 15px; color: var(--accent-2);
+  }
+  .quote-doc .footer {
+    margin-top: 18px; font-size: 12px; color: var(--text-dim);
+    display: flex; justify-content: space-between;
+  }
+  .contact-info {
+    margin-top: 24px;
+    padding: 16px 24px;
+    background: var(--accent-2);
+    color: #fff;
+    border-radius: 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-size: 13px;
+  }
+  .contact-info span { letter-spacing: 0.3px; }
+  @media print {
+    @page { size: A4; margin: 0; }
+    .summary, .grid, .pytorch-style { display: none !important; }
+    body { background: #fff; padding: 0; }
+    .quote-doc {
+      border: none; box-shadow: none; margin: 0; width: 210mm; min-height: 297mm;
+    }
+    .contact-info { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+  @media (max-width: 600px) {
+    .option-label { width: 100%; }
+    .quote-doc { width: 100%; padding: 16px; min-height: auto; }
+    .contact-info { flex-direction: column; text-align: center; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>北京零枢科技有限公司</h1>
+    <p>服务器报价单 · 准系统 浪潮NF5280A7 · 选择配置查看实时总价</p>
+  </header>
+
+  <div class="pytorch-style">
+    <div class="grid" id="optionGrid"></div>
+  </div>
+
+  <div class="summary">
+    <h2>配置清单与报价</h2>
+    <table class="summary-table" id="summaryTable"></table>
+    <div class="total-row">
+      <span class="label">总价</span>
+      <span class="amount" id="totalAmount">¥ 0</span>
+    </div>
+    <p class="note">* 以上价格已含税。浪潮NF5280A7 准系统为固定项。</p>
+  </div>
+
+  <div class="quote-doc" style="margin-top:24px;">
+    <div class="doc-head">
+      <h2>北京零枢科技有限公司 · 报价单</h2>
+      <div class="meta">
+        <div>报价日期：2026年7月6日</div>
+        <div>有效期至：2026年7月9日</div>
+      </div>
+    </div>
+    <div class="validity">提示：最近内存、硬盘和GPU价格每天都在剧烈变化，本报价有效期3天。</div>
+    <table class="quote-table" id="quoteTable"></table>
+    <div class="footer">
+      <span>含13%公对公增值税</span>
+      <span>保证原厂正品 · 三年保修 · 免费上门安装</span>
+    </div>
+  </div>
+
+  <div class="contact-info">
+    <span>电话：15501275188</span>
+    <span style="font-weight:700;">北京零枢科技有限公司</span>
+    <span style="font-weight:700;">© 2026 版权所有</span>
+  </div>
+</div>
+
+<script>
+// ====== 配置定义（price 待用户给定后填入）======
+const CONFIG = {
+  barebone: {
+    label: "准系统",
+    items: [
+      { id: "nf5280a7", name: "浪潮NF5280A7 准系统", price: 62000, spec: "2路2U机架式服务器 · 12个3.5英寸机械硬盘位 · 电源2200W · 双千兆网口 · GPU RIZER套件及线缆", qty: 1, unit: 62000 }
+    ]
+  },
+  cpu: {
+    label: "CPU",
+    items: [
+      { id: "9554x1", name: "AMD EPYC 9554", price: 20215, spec: "AMD EPYC 9554 3.1GHz(Boost 3.75GHz), 64C/128T, 360W", qty: 1, unit: 20215, model: "9554" },
+      { id: "9554x2", name: "AMD EPYC 9554", price: 40430, spec: "AMD EPYC 9554 3.1GHz(Boost 3.75GHz), 64C/128T, 360W", qty: 2, unit: 20215, model: "9554" },
+      { id: "9374fx1", name: "AMD EPYC 9374F", price: 19000, spec: "AMD EPYC 9374F 3.85GHz(Boost 4.8GHz), 32C/64T, 320W", qty: 1, unit: 19000, model: "9374f" },
+      { id: "9374fx2", name: "AMD EPYC 9374F", price: 38000, spec: "AMD EPYC 9374F 3.85GHz(Boost 4.8GHz), 32C/64T, 320W", qty: 2, unit: 19000, model: "9374f" },
+      { id: "9654x1", name: "AMD EPYC 9654", price: 21200, spec: "AMD EPYC 9654 2.4GHz(Boost 3.7GHz), 96C/192T, 360W", qty: 1, unit: 21200, model: "9654" },
+      { id: "9654x2", name: "AMD EPYC 9654", price: 42400, spec: "AMD EPYC 9654 2.4GHz(Boost 3.7GHz), 96C/192T, 360W", qty: 2, unit: 21200, model: "9654" }
+    ]
+  },
+  memory: {
+    label: "内存",
+    items: [
+      { id: "256g",  name: "256G DDR5",  price: 65000,  spec: "DDR5 RDIMM 5600MHz", qty: 1, unit: 65000 },
+      { id: "512g",  name: "512G DDR5",  price: 130000, spec: "DDR5 RDIMM 5600MHz", qty: 1, unit: 130000 }
+    ]
+  },
+  hdd: {
+    label: "硬盘",
+    items: [
+      { id: "16t1",        name: "16T 单盘",            price: 6000,  spec: "3.5\" 企业盘 16TB SATA", qty: 1, unit: 6000 },
+      { id: "16t3_raid",   name: "3×16T + RAID卡",      price: 22000, spec: "3.5\" 企业盘 16TB SATA ×3 + RAID卡", qty: 1, unit: 22000 }
+    ]
+  },
+  ssd: {
+    label: "固态",
+    items: [
+      { id: "1t",  name: "1T SAMSUNG 990 Pro",  price: 1599, spec: "NVMe SSD 1TB SAMSUNG 990 Pro 散热片版", qty: 1, unit: 1599 },
+      { id: "2t",  name: "2T SAMSUNG 990 Pro",  price: 2899, spec: "NVMe SSD 2TB SAMSUNG 990 Pro 散热片版", qty: 1, unit: 2899 },
+      { id: "4t",  name: "4T SAMSUNG 990 Pro",  price: 5599, spec: "NVMe SSD 4TB SAMSUNG 990 Pro 散热片版", qty: 1, unit: 5599 }
+    ]
+  },
+  gpu: {
+    label: "显卡",
+    items: [
+      { id: "h100",  name: "H100 80G PCIe",   price: 276000, spec: "NVIDIA H100 80GB PCIe 版", qty: 1, unit: 276000 },
+      { id: "h200",  name: "H200 141G PCIe",  price: 320000, spec: "NVIDIA H200 141GB PCIe 版", qty: 1, unit: 320000 }
+    ]
+  }
+};
+
+const ORDER = ["barebone", "cpu", "memory", "hdd", "ssd", "gpu"];
+
+// 默认选中项
+const DEFAULT_SEL = {
+  barebone: "nf5280a7",
+  cpu: "9554x2",
+  memory: "256g",
+  hdd: "16t1",
+  ssd: "1t",
+  gpu: "h100"
+};
+
+let selected = { ...DEFAULT_SEL };
+let prices = {};
+ORDER.forEach(cat => {
+  CONFIG[cat].items.forEach(it => { prices[it.id] = it.price; });
+});
+
+// ====== CPU 型号映射 ======
+const CPU_MODELS = { "9554": "AMD EPYC 9554", "9374f": "AMD EPYC 9374F", "9654": "AMD EPYC 9654" };
+
+function getCpuModelQty() {
+  const item = CONFIG.cpu.items.find(i => i.id === selected.cpu);
+  return { model: item ? item.model : "9554", qty: item ? item.qty : 2 };
+}
+
+function selectCpu(model, qty) {
+  const id = model + "x" + qty;
+  const match = CONFIG.cpu.items.find(i => i.id === id);
+  if (match) { selected.cpu = id; renderSummary(); }
+}
+
+// ====== 构建 UI ======
+function buildOptions() {
+  const grid = document.getElementById("optionGrid");
+  grid.innerHTML = "";
+  ORDER.forEach(cat => {
+    if (cat === "cpu") {
+      // CPU: 第一行 型号
+      const row1 = document.createElement("div");
+      row1.className = "option-row";
+      const lbl1 = document.createElement("div");
+      lbl1.className = "option-label";
+      lbl1.textContent = "CPU 型号";
+      row1.appendChild(lbl1);
+      const opts1 = document.createElement("div");
+      opts1.className = "options";
+      const cur = getCpuModelQty();
+      Object.entries(CPU_MODELS).forEach(([key, name]) => {
+        const b = document.createElement("button");
+        b.className = "opt" + (cur.model === key ? " selected" : "");
+        b.textContent = name;
+        b.addEventListener("click", () => { selectCpu(key, getCpuModelQty().qty); buildOptions(); });
+        opts1.appendChild(b);
+      });
+      row1.appendChild(opts1);
+      grid.appendChild(row1);
+      // CPU: 第二行 颗数
+      const row2 = document.createElement("div");
+      row2.className = "option-row";
+      const lbl2 = document.createElement("div");
+      lbl2.className = "option-label";
+      lbl2.textContent = "CPU 颗数";
+      row2.appendChild(lbl2);
+      const opts2 = document.createElement("div");
+      opts2.className = "options";
+      [1, 2].forEach(q => {
+        const b = document.createElement("button");
+        b.className = "opt" + (cur.qty === q ? " selected" : "");
+        b.textContent = q + " 颗";
+        b.addEventListener("click", () => { selectCpu(getCpuModelQty().model, q); buildOptions(); });
+        opts2.appendChild(b);
+      });
+      row2.appendChild(opts2);
+      grid.appendChild(row2);
+      return;
+    }
+    const row = document.createElement("div");
+    row.className = "option-row";
+    const lbl = document.createElement("div");
+    lbl.className = "option-label";
+    lbl.textContent = CONFIG[cat].label;
+    row.appendChild(lbl);
+    const opts = document.createElement("div");
+    opts.className = "options";
+    CONFIG[cat].items.forEach(it => {
+      const b = document.createElement("button");
+      b.className = "opt";
+      b.dataset.cat = cat;
+      b.dataset.id = it.id;
+      b.textContent = it.name;
+      if (cat === "barebone") b.disabled = true;
+      if (selected[cat] === it.id) b.classList.add("selected");
+      b.addEventListener("click", () => {
+        if (b.disabled) return;
+        selected[cat] = it.id;
+        document.querySelectorAll(`.opt[data-cat="${cat}"]`).forEach(o => o.classList.remove("selected"));
+        b.classList.add("selected");
+        renderSummary();
+      });
+      opts.appendChild(b);
+    });
+    row.appendChild(opts);
+    grid.appendChild(row);
+  });
+}
+
+function renderSummary() {
+  const tbl = document.getElementById("summaryTable");
+  tbl.innerHTML = "";
+  let total = 0;
+  ORDER.forEach(cat => {
+    const id = selected[cat];
+    const item = CONFIG[cat].items.find(i => i.id === id);
+    const price = prices[id] || 0;
+    total += price;
+    const tr = document.createElement("tr");
+    const th = document.createElement("th");
+    th.textContent = CONFIG[cat].label;
+    const td = document.createElement("td");
+    td.textContent = item.name;
+    const tdp = document.createElement("td");
+    tdp.className = "price";
+    tdp.textContent = "¥ " + price.toLocaleString("zh-CN");
+    tr.appendChild(th);
+    tr.appendChild(td);
+    tr.appendChild(tdp);
+    tbl.appendChild(tr);
+  });
+  document.getElementById("totalAmount").textContent = "¥ " + total.toLocaleString("zh-CN");
+  renderQuote();
+}
+
+function renderQuote() {
+  const tbl = document.getElementById("quoteTable");
+  tbl.innerHTML = "";
+  // header
+  const thead = document.createElement("tr");
+  ["参数", "数量", "单价（含税）"].forEach(t => {
+    const th = document.createElement("th");
+    th.textContent = t;
+    if (t === "数量") th.style.textAlign = "center";
+    if (t.includes("单价")) th.style.textAlign = "right";
+    thead.appendChild(th);
+  });
+  tbl.appendChild(thead);
+
+  const taxRate = 1.0;
+  let total = 0;
+
+  ORDER.forEach(cat => {
+    const id = selected[cat];
+    const item = CONFIG[cat].items.find(i => i.id === id);
+    const unit = (item.unit !== undefined ? item.unit : (prices[id] || 0));
+    const qty = item.qty || 1;
+    const unitTaxed = Math.round(unit * taxRate);
+    total += unitTaxed * qty;
+    const tr = document.createElement("tr");
+    const tdP = document.createElement("td");
+    tdP.innerHTML = item.name + (item.spec ? `<span class="sub">${item.spec}</span>` : "");
+    const tdQ = document.createElement("td");
+    tdQ.className = "num";
+    tdQ.textContent = qty;
+    const tdPr = document.createElement("td");
+    tdPr.className = "price";
+    tdPr.textContent = "¥ " + unitTaxed.toLocaleString("zh-CN");
+    tr.appendChild(tdP); tr.appendChild(tdQ); tr.appendChild(tdPr);
+    tbl.appendChild(tr);
+  });
+
+  // 散热解决方案
+  const trS = document.createElement("tr");
+  trS.innerHTML = `<td>适用于双路 CPU 配置的散热解决方案<span class="sub">含散热模组与导风罩 · L型导轨</span></td><td class="num">1</td><td class="price">¥ 0</td>`;
+  tbl.appendChild(trS);
+
+  // total
+  const trT = document.createElement("tr");
+  trT.className = "total";
+  trT.innerHTML = `<td colspan="2">价格</td><td class="price">${total.toLocaleString("zh-CN")}元（含13%公对公增值税）</td>`;
+  tbl.appendChild(trT);
+}
+
+buildOptions();
+renderSummary();
+</script>
+</body>
+</html>
